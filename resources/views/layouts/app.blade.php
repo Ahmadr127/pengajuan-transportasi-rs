@@ -134,7 +134,7 @@
     </script>
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased" x-data="{ sidebarOpen: false }">
+<body class="bg-slate-50 text-slate-800 antialiased" x-data="{ sidebarOpen: false, sidebarPinned: false, sidebarHover: false }">
     <div class="d-flex flex-column min-vh-100">
 
         {{-- Header --}}
@@ -175,8 +175,7 @@
 
                 <div class="d-flex align-items-center gap-3 ms-auto">
 
-                    @if($adminContext)
-                        @can('notification.admin.view')
+                    @if($user->hasPermission('notification.admin.view'))
                         {{-- Admin Notification --}}
                         @php
                             $pendingRequests = \App\Models\TransportRequest::where('status', 'diajukan')->latest()->limit(5)->get();
@@ -292,9 +291,7 @@
                                 </div>
                             </div>
                         </div>
-                        @endcan
-                    @else
-                        @can('notification.user.view')
+                    @elseif($user->hasPermission('notification.user.view'))
                         {{-- User / Driver Notification --}}
                         @php
                             $approvedRequests = \App\Models\TransportRequest::where('user_id', auth()->id())->whereIn('status', ['diproses', 'digunakan'])->whereDate('updated_at', today())->latest()->limit(5)->get();
@@ -377,7 +374,6 @@
                                 </div>
                             </div>
                         </div>
-                        @endcan
                     @endif
 
                     @if(! $adminContext)
@@ -515,18 +511,33 @@
 
             {{-- Sidebar --}}
             @if($useSidebar && $sidebarMenu->isNotEmpty())
-                <aside :class="sidebarOpen ? '' : 'sp-sidebar-hidden'"
-                    class="sp-sidebar {{ $adminContext ? 'sp-sidebar-lg-show' : '' }}">
+                <aside
+                    @mouseenter="if (window.innerWidth >= 992) sidebarHover = true"
+                    @mouseleave="if (window.innerWidth >= 992) sidebarHover = false"
+                    :class="{
+                        'sp-sidebar-open': sidebarOpen,
+                        'sp-sidebar-expanded': sidebarPinned || sidebarHover
+                    }"
+                    class="sp-sidebar">
 
                     {{-- Sidebar Header / Logo --}}
                     <div class="px-3 pt-4 pb-3" style="border-bottom:1px solid #e8f0ef;">
-                        <div class="d-flex align-items-center gap-3 mb-1">
-                            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="shrink-0"
-                                style="height:3rem;width:auto;object-fit:contain;">
-                            <div class="fw-bold tracking-wide text-uppercase" style="color:#007774;font-size:1rem;">
-                                SiPetrans</div>
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+                                <img src="{{ asset('images/logo.png') }}" alt="Logo" class="shrink-0"
+                                    style="height:3rem;width:auto;object-fit:contain;">
+                                <div class="fw-bold tracking-wide text-uppercase sp-sidebar-label" style="color:#007774;font-size:1rem;">
+                                    SiPetrans</div>
+                            </div>
+                            <button type="button" @click="sidebarPinned = !sidebarPinned"
+                                class="sp-nav-btn shrink-0 d-none d-lg-inline-flex" title="Toggle sidebar">
+                                <svg style="width:1rem;height:1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
                         </div>
-                        <div class="text-sm fw-500 text-slate-500 mb-3">Sistem Pengajuan Transportasi</div>
+                        <div class="text-sm fw-500 text-slate-500 mb-3 sp-sidebar-label">Sistem Pengajuan Transportasi</div>
                         <div class="d-flex align-items-center gap-3 px-3 py-2 rounded"
                             style="background:rgba(0,119,116,0.04);">
                             <div class="d-flex align-items-center justify-content-center rounded-circle shrink-0"
@@ -551,7 +562,8 @@
 
             {{-- Main Content --}}
             <main
-                class="flex-grow-1 min-w-0 px-3 px-sm-4 py-3 py-sm-4 bg-slate-50 {{ $adminContext ? 'sp-main-with-sidebar' : ($bottomMenu->isNotEmpty() ? 'pb-mobile-nav' : '') }}">
+                :class="{ 'sp-main-expanded': sidebarPinned || sidebarHover }"
+                class="flex-grow-1 min-w-0 px-3 px-sm-4 py-3 py-sm-4 bg-slate-50 {{ $useSidebar && $sidebarMenu->isNotEmpty() ? 'sp-main-content' : '' }} {{ $bottomMenu->isNotEmpty() ? 'pb-mobile-nav' : '' }}">
                 <div class="container-xl px-0">
                     @if(session('status'))
                         <div class="mb-3 rounded border px-3 py-2 text-xs shadow-sm alert-sp-success">

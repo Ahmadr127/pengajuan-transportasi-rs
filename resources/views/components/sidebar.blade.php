@@ -11,7 +11,7 @@
                 <span class="sp-sidebar-icon">
                     <x-menu-icon :name="$menu->icon" />
                 </span>
-                <span>{{ $menu->label }}</span>
+                <span class="sp-sidebar-label">{{ $menu->label }}</span>
             </a>
         @endforeach
     @endforeach
