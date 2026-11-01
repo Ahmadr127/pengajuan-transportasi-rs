@@ -558,7 +558,7 @@ body {
 
 /* ── Sidebar ── */
 .sp-sidebar {
-    width: 4.5rem;
+    width: 16rem;
     background: #fff;
     border-right: 1px solid #e2eded;
     box-shadow: 2px 0 8px rgba(0, 0, 0, .04);
@@ -568,65 +568,21 @@ body {
     bottom: 0;
     z-index: 1045;
     overflow-y: auto;
-    overflow-x: hidden;
-    transition: width .25s ease, transform .3s ease;
+    transition: transform .3s ease;
+    transform: translateX(-100%);
+    /* hidden by default, no flash */
+}
+
+.sp-sidebar-hidden {
     transform: translateX(-100%);
 }
 
-.sp-sidebar.sp-sidebar-expanded {
-    width: 16rem;
-}
-
-.sp-sidebar.sp-sidebar-open {
-    transform: translateX(0);
-}
-
-.sp-sidebar-label {
-    transition: opacity .15s ease;
-    white-space: nowrap;
-}
-
-.sp-sidebar:not(.sp-sidebar-expanded) .sp-sidebar-label {
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    overflow: hidden;
-}
-
-.sp-sidebar-section {
-    transition: opacity .15s ease;
-}
-
-.sp-sidebar:not(.sp-sidebar-expanded) .sp-sidebar-section {
-    opacity: 0;
-    pointer-events: none;
-    height: 0;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-}
-
-@media (max-width: 991.98px) {
-    .sp-sidebar {
-        width: 16rem !important;
-    }
-
-    .sp-sidebar.sp-sidebar-open {
-        transform: translateX(0) !important;
-    }
-}
-
 @media (min-width: 992px) {
-    .sp-sidebar {
+    .sp-sidebar-lg-show {
         transform: translateX(0) !important;
     }
 
-    .sp-main-content {
-        margin-left: 4.5rem;
-        transition: margin-left .25s ease;
-    }
-
-    .sp-main-content.sp-main-expanded {
+    .sp-main-with-sidebar {
         margin-left: 16rem;
     }
 }
