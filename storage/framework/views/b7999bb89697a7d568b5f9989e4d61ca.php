@@ -52,6 +52,16 @@ unset($__defined_vars, $__key, $__value); ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+        // Terapkan status sidebar tersimpan SEBELUM halaman dilukis (anti-flash)
+        (function () {
+            try {
+                if (localStorage.getItem('sp_sidebar_pinned') === '0') {
+                    document.documentElement.classList.add('sp-sidebar-collapsed-root');
+                }
+            } catch (e) { }
+        })();
+    </script>
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
@@ -159,10 +169,30 @@ unset($__defined_vars, $__key, $__value); ?>
                 });
             });
         });
+
+        // Sidebar selalu berada tepat di bawah navbar (tinggi navbar dinamis)
+        function syncNavbarHeight() {
+            var nav = document.querySelector('.sp-navbar');
+            if (!nav) return;
+            document.documentElement.style.setProperty('--sp-navbar-h', nav.getBoundingClientRect().height + 'px');
+        }
+        document.addEventListener('DOMContentLoaded', syncNavbarHeight);
+        window.addEventListener('load', syncNavbarHeight);
+        window.addEventListener('resize', syncNavbarHeight);
     </script>
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased" x-data="{ sidebarOpen: false, sidebarPinned: false, sidebarHover: false }">
+<body class="bg-slate-50 text-slate-800 antialiased" x-data="{
+    sidebarOpen: false,
+    sidebarPinned: !document.documentElement.classList.contains('sp-sidebar-collapsed-root'),
+    toggleSidebar() {
+        this.sidebarPinned = !this.sidebarPinned;
+        document.documentElement.classList.toggle('sp-sidebar-collapsed-root', !this.sidebarPinned);
+        try {
+            localStorage.setItem('sp_sidebar_pinned', this.sidebarPinned ? '1' : '0');
+        } catch (e) { }
+    }
+}">
     <div class="d-flex flex-column min-vh-100">
 
         
@@ -179,7 +209,7 @@ unset($__defined_vars, $__key, $__value); ?>
                 <?php endif; ?>
 
                 <a href="<?php echo e($landingRoute ? route($landingRoute) : url('/')); ?>"
-                    class="d-flex align-items-center gap-2 min-w-0 text-decoration-none <?php echo e($adminContext ? 'd-lg-none' : ''); ?>">
+                    class="d-flex align-items-center gap-2 min-w-0 text-decoration-none">
                     <div class="rounded p-1">
                         <img src="<?php echo e(asset('images/logo.png')); ?>" alt="RS Azra" style="height:2.5rem;width:auto;">
                     </div>
@@ -204,7 +234,8 @@ unset($__defined_vars, $__key, $__value); ?>
 
                 <div class="d-flex align-items-center gap-3 ms-auto">
 
-                    <?php if($user->hasPermission('notification.admin.view')): ?>
+                    <?php if($adminContext): ?>
+                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('notification.admin.view')): ?>
                         
                         <?php
                             $pendingRequests = \App\Models\TransportRequest::where('status', 'diajukan')->latest()->limit(5)->get();
@@ -322,7 +353,9 @@ unset($__defined_vars, $__key, $__value); ?>
                                 </div>
                             </div>
                         </div>
-                    <?php elseif($user->hasPermission('notification.user.view')): ?>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('notification.user.view')): ?>
                         
                         <?php
                             $approvedRequests = \App\Models\TransportRequest::where('user_id', auth()->id())->whereIn('status', ['diproses', 'digunakan'])->whereDate('updated_at', today())->latest()->limit(5)->get();
@@ -407,6 +440,7 @@ unset($__defined_vars, $__key, $__value); ?>
                                 </div>
                             </div>
                         </div>
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if(! $adminContext): ?>
@@ -546,33 +580,22 @@ unset($__defined_vars, $__key, $__value); ?>
             
             <?php if($useSidebar && $sidebarMenu->isNotEmpty()): ?>
                 <aside
-                    @mouseenter="if (window.innerWidth >= 992) sidebarHover = true"
-                    @mouseleave="if (window.innerWidth >= 992) sidebarHover = false"
-                    :class="{
-                        'sp-sidebar-open': sidebarOpen,
-                        'sp-sidebar-expanded': sidebarPinned || sidebarHover
-                    }"
+                    :class="{ 'sp-sidebar-open': sidebarOpen }"
                     class="sp-sidebar">
 
                     
-                    <div class="px-3 pt-4 pb-3" style="border-bottom:1px solid #e8f0ef;">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <div class="d-flex align-items-center gap-3 min-w-0">
-                                <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Logo" class="shrink-0"
-                                    style="height:3rem;width:auto;object-fit:contain;">
-                                <div class="fw-bold tracking-wide text-uppercase sp-sidebar-label" style="color:#007774;font-size:1rem;">
-                                    SiPetrans</div>
-                            </div>
-                            <button type="button" @click="sidebarPinned = !sidebarPinned"
-                                class="sp-nav-btn shrink-0 d-none d-lg-inline-flex" title="Toggle sidebar">
+                    <div class="px-3 pt-3 pb-3 sp-sidebar-header" style="border-bottom:1px solid #e8f0ef;">
+                        <div class="d-flex align-items-center justify-content-end mb-2">
+                            <button type="button"
+                                @click="toggleSidebar()"
+                                class="sp-nav-btn" title="Buka/tutup sidebar">
                                 <svg style="width:1rem;height:1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                             </button>
                         </div>
-                        <div class="text-sm fw-500 text-slate-500 mb-3 sp-sidebar-label">Sistem Pengajuan Transportasi</div>
-                        <div class="d-flex align-items-center gap-3 px-3 py-2 rounded"
+                        <div class="d-flex align-items-center gap-3 px-3 py-2 rounded sp-sidebar-profile"
                             style="background:rgba(0,119,116,0.04);">
                             <div class="d-flex align-items-center justify-content-center rounded-circle shrink-0"
                                 style="width:2.25rem;height:2.25rem;background-color:#007774;">
@@ -582,7 +605,7 @@ unset($__defined_vars, $__key, $__value); ?>
                                         d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                             </div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 sp-sidebar-label">
                                 <div class="text-sm fw-600 text-slate-800 truncate"><?php echo e($user->full_name); ?></div>
                                 <div class="text-xs fw-500" style="color:#007774;"><?php echo e($user->primaryRoleLabel()); ?></div>
                             </div>
@@ -615,7 +638,6 @@ unset($__defined_vars, $__key, $__value); ?>
 
             
             <main
-                :class="{ 'sp-main-expanded': sidebarPinned || sidebarHover }"
                 class="flex-grow-1 min-w-0 px-3 px-sm-4 py-3 py-sm-4 bg-slate-50 <?php echo e($useSidebar && $sidebarMenu->isNotEmpty() ? 'sp-main-content' : ''); ?> <?php echo e($bottomMenu->isNotEmpty() ? 'pb-mobile-nav' : ''); ?>">
                 <div class="container-xl px-0">
                     <?php if(session('status')): ?>
