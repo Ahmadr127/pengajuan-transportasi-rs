@@ -1,4 +1,4 @@
-<x-app-layout title="Edit Driver — SIPETRANS">
+<x-app title="Edit Driver — SIPETRANS">
     <div class="px-3 pt-3 pb-4" style="max-width:42rem;margin:0 auto;">
 
         <div class="d-flex align-items-center gap-2 mb-3">
@@ -36,12 +36,11 @@
                 </div>
                 <div class="mb-2">
                     <label class="form-label text-xxs fw-600 text-slate-600">Akun Login Driver</label>
-                    <select name="user_id" class="form-select form-select-sm">
-                        <option value="">-- Tidak dihubungkan --</option>
-                        @foreach($driverUsers as $u)
-                            <option value="{{ $u->id }}" {{ old('user_id', $driver->user_id) == $u->id ? 'selected' : '' }}>{{ $u->full_name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        name="user_id"
+                        :options="collect($driverUsers)->map(fn($u) => ['value' => $u->id, 'label' => $u->full_name.' ('.$u->username.')'])->values()->all()"
+                        :selected="old('user_id', $driver->user_id)"
+                        placeholder="-- Tidak dihubungkan --" />
                     <p class="mt-1 text-xxs text-slate-400">Hubungkan ke akun dengan role "driver" agar driver bisa login</p>
                 </div>
                 <div class="mb-2">
@@ -62,11 +61,13 @@
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-2 pt-2 border-top border-slate-100">
+                    @can('driver.edit')
                     <button type="submit" class="btn btn-sp-primary text-xs fw-600">Update</button>
+                    @endcan
                     <a href="{{ route('admin.drivers.index') }}"
                        class="btn btn-sp-outline text-xs fw-600">Batal</a>
                 </div>
             </form>
         </div>
     </div>
-</x-app-layout>
+</x-app>

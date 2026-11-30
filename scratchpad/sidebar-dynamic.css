@@ -1,0 +1,95 @@
+/* ============================================================
+   DYNAMIC SIDEBAR OVERRIDES
+   Default: OPEN. Collapsed state is applied on <html> and
+   persisted in localStorage so it survives page navigation.
+   ============================================================ */
+
+.sp-sidebar {
+    top: var(--sp-navbar-h, 4.5rem);
+    left: 0;
+    height: calc(100vh - var(--sp-navbar-h, 4.5rem));
+    width: 16rem;
+    z-index: 1035;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width 260ms ease-in-out, transform 260ms ease-in-out;
+}
+
+.sp-sidebar.sp-sidebar-open {
+    transform: translateX(0) !important;
+}
+
+@media (max-width: 991.98px) {
+    .sp-sidebar {
+        width: 16rem !important;
+        top: var(--sp-navbar-h, 4.5rem);
+        height: calc(100vh - var(--sp-navbar-h, 4.5rem));
+        transform: translateX(-100%);
+    }
+}
+
+@media (min-width: 992px) {
+    .sp-sidebar {
+        transform: translateX(0) !important;
+    }
+
+    .sp-main-content {
+        margin-left: 16rem;
+        transition: margin-left 260ms ease-in-out;
+    }
+
+    /* ── Collapsed rail ── */
+    html.sp-sidebar-collapsed-root .sp-sidebar {
+        width: 4.5rem;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-main-content {
+        margin-left: 4.5rem;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-header {
+        padding-left: .25rem;
+        padding-right: .25rem;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-header .d-flex:first-child {
+        justify-content: center;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-profile {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-label,
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-section {
+        display: none !important;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-link {
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        margin: .125rem auto;
+        justify-content: center;
+        align-items: center;
+    }
+
+    html.sp-sidebar-collapsed-root .sp-sidebar .sp-sidebar-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.sp-sidebar-profile {
+    transition: padding 200ms ease-in-out;
+}
+
+.sp-sidebar-link {
+    transition: background-color .15s, color .15s;
+}
+
+.sp-sidebar-link.active .sp-sidebar-icon {
+    background: transparent;
+}

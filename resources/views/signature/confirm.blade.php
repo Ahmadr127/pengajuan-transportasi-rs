@@ -1,4 +1,4 @@
-<x-app-layout title="Konfirmasi Tanda Tangan — SIPETRANS">
+<x-app title="Konfirmasi Tanda Tangan — SIPETRANS">
     <div class="mx-auto px-3 py-4" style="max-width:28rem;">
         <div class="sp-card overflow-hidden">
 
@@ -84,7 +84,7 @@
                         </form>
                     </div>
                     <div class="col-6">
-                        <a href="{{ auth()->user()->isAdmin() ? route('admin.transport.show', $transportRequest) : route('pengajuan.index') }}"
+                        <a href="{{ $backUrl }}"
                            class="btn btn-sp-outline w-100 d-inline-flex align-items-center justify-content-center gap-2 text-sm fw-600 py-2">
                             Batal
                         </a>
@@ -93,4 +93,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-app>

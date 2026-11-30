@@ -1,4 +1,4 @@
-<x-app-layout title="Tambah Pengguna — SIPETRANS">
+<x-app title="Tambah Pengguna — SIPETRANS">
     <div class="px-3 pt-3 pb-4" style="max-width:48rem;margin:0 auto;" x-data="usernameGen()">
 
         <div class="d-flex align-items-center gap-2 mb-3">
@@ -52,8 +52,11 @@
                 <div class="row g-3 mb-2">
                     <div class="col-6">
                         <label class="form-label text-xxs fw-600 text-slate-600">Unit Kerja</label>
-                        <input type="text" name="unit_kerja" value="{{ old('unit_kerja') }}"
-                               class="form-control form-control-sm">
+                        <x-searchable-select
+                            name="unit_kerja"
+                            :options="collect($units)->map(fn($u) => ['value' => $u->nama_unit, 'label' => $u->nama_unit])->values()->all()"
+                            :selected="old('unit_kerja')"
+                            placeholder="-- Pilih Unit --" />
                     </div>
                     <div class="col-6">
                         <label class="form-label text-xxs fw-600 text-slate-600">Posisi Pekerjaan</label>
@@ -74,23 +77,26 @@
                     </div>
                     <div class="col-6">
                         <label class="form-label text-xxs fw-600 text-slate-600">Jabatan</label>
-                        <input type="text" name="jabatan" value="{{ old('jabatan') }}"
-                               class="form-control form-control-sm">
+                        <x-searchable-select
+                            name="jabatan"
+                            :options="collect($jobRoles)->map(fn($j) => ['value' => $j->nama_role, 'label' => $j->nama_role])->values()->all()"
+                            :selected="old('jabatan')"
+                            placeholder="-- Pilih Jabatan --" />
                     </div>
                 </div>
 
                 {{-- Baris 5: Role + Level Prioritas --}}
-                <div x-data="{ createRole: '{{ old('role', 'user') }}' }" class="row g-3 mb-2">
+                <div class="row g-3 mb-2">
                     <div class="col-6">
                         <label class="form-label text-xxs fw-600 text-slate-600">Role *</label>
-                        <select name="role" x-model="createRole" required
-                                class="form-select form-select-sm">
-                            <option value="user">User</option>
-                            <option value="admin">Admin</option>
-                            <option value="driver">Driver</option>
-                        </select>
+                        <x-searchable-select
+                            name="role_id"
+                            :options="collect($roles)->map(fn($r) => ['value' => $r->id, 'label' => $r->label])->values()->all()"
+                            :selected="old('role_id')"
+                            placeholder="-- Pilih Role --"
+                            required />
                     </div>
-                    <div class="col-6" x-show="createRole === 'user'">
+                    <div class="col-6">
                         <label class="form-label text-xxs fw-600 text-slate-600">Level Prioritas</label>
                         <select name="priority_level" class="form-select form-select-sm">
                             <option value="0" {{ old('priority_level', 0) == 0 ? 'selected' : '' }}>Normal</option>
@@ -100,7 +106,9 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2 pt-2 border-top border-slate-100">
+                    @can('user.create')
                     <button type="submit" class="btn btn-sp-primary text-xs fw-600">Simpan</button>
+                    @endcan
                     <a href="{{ route('admin.users.index') }}"
                        class="btn btn-sp-outline text-xs fw-600">Batal</a>
                 </div>
@@ -124,4 +132,4 @@
             }
         }
     </script>
-</x-app-layout>
+</x-app>

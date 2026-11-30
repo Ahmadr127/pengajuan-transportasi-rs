@@ -1,4 +1,4 @@
-<x-app-layout title="Edit Kendaraan — SIPETRANS">
+<x-app title="Edit Kendaraan — SIPETRANS">
     <div class="px-3 pt-3 pb-4" style="max-width:42rem;margin:0 auto;"
          x-data="{ editType: '{{ old('type', $vehicle->type) }}' }">
 
@@ -76,11 +76,13 @@
                               class="form-control form-control-sm">{{ old('notes', $vehicle->notes) }}</textarea>
                 </div>
                 <div class="d-flex align-items-center gap-2 pt-2 border-top border-slate-100">
+                    @can('vehicle.edit')
                     <button type="submit" class="btn btn-sp-primary text-xs fw-600">Update</button>
+                    @endcan
                     <a href="{{ route('admin.vehicles.index') }}"
                        class="btn btn-sp-outline text-xs fw-600">Batal</a>
                 </div>
             </form>
         </div>
     </div>
-</x-app-layout>
+</x-app>

@@ -1,4 +1,4 @@
-<x-app-layout title="Daftar Pengajuan — SIPETRANS">
+<x-app title="Daftar Pengajuan — SIPETRANS">
     <div class="container-fluid px-3 px-sm-4 pt-4 pt-sm-5 pb-4">
         <h1 class="fs-5 fw-bold text-slate-800">
             Daftar Pengajuan Transportasi
@@ -25,7 +25,7 @@
 
                     <select name="status" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
                         <option value="">Semua Status</option>
-                        <option value="diajukan" @selected(!request()->has('status') || request('status') === 'diajukan')>Menunggu (Diajukan)</option>
+                        <option value="diajukan" @selected(request('status') === 'diajukan')>Menunggu (Diajukan)</option>
                         <option value="diproses" @selected(request('status') === 'diproses')>Disetujui</option>
                         <option value="digunakan" @selected(request('status') === 'digunakan')>Digunakan</option>
                         <option value="selesai" @selected(request('status') === 'selesai')>Selesai</option>
@@ -266,4 +266,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-app>

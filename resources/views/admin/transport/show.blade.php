@@ -1,4 +1,4 @@
-<x-app-layout title="Detail Pengajuan — SIPETRANS">
+<x-app title="Detail Pengajuan — SIPETRANS">
     @php
         $colors = [
             'diajukan' => ['badge' => 'badge-amber', 'dot' => 'bg-amber-400'],
@@ -40,6 +40,7 @@
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     @if($transportRequest->status !== 'tidak_disetujui')
+                        @can('transport.request.print')
                         <a href="{{ route('admin.transport.print', $transportRequest) }}" target="_blank"
                             class="btn btn-sp-primary btn-sm d-inline-flex align-items-center gap-1">
                             <svg style="width:.875rem;height:.875rem;" fill="none" stroke="currentColor"
@@ -49,6 +50,7 @@
                             </svg>
                             Cetak Surat
                         </a>
+                        @endcan
                     @endif
                     <a href="{{ route('admin.transport.index') }}"
                         class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 text-xs fw-600">
@@ -403,6 +405,7 @@
 
                         @php $isBlocked = false; @endphp
 
+                        @canany(['transport.request.approve', 'transport.request.reject', 'transport.request.assign', 'transport.request.complete', 'transport.request.update'])
                         <form method="POST" action="{{ route('admin.transport.update', $transportRequest) }}"
                             class="px-3 py-3 text-xs" id="mainFormWrapper">
                             @csrf
@@ -415,17 +418,27 @@
                                 <select name="status" x-model="currentStatus" class="form-select form-select-sm">
                                     @if($transportRequest->status === 'diajukan')
                                         <option value="diajukan">Diajukan (Menunggu)</option>
-                                        @if($unitAvailable || ($transportRequest->user && $transportRequest->user->isPriority()))
-                                            <option value="diproses">&#10003; Setujui</option>
-                                        @endif
-                                        <option value="tidak_disetujui">&#10007; Tolak</option>
+                                        @can('transport.request.approve')
+                                            @if($unitAvailable || ($transportRequest->user && $transportRequest->user->isPriority()))
+                                                <option value="diproses">&#10003; Setujui</option>
+                                            @endif
+                                        @endcan
+                                        @can('transport.request.reject')
+                                            <option value="tidak_disetujui">&#10007; Tolak</option>
+                                        @endcan
                                     @elseif($transportRequest->status === 'diproses')
                                         <option value="diproses">Disetujui</option>
-                                        <option value="digunakan">&rarr; Tandai Digunakan</option>
+                                        @can('transport.request.assign')
+                                            <option value="digunakan">&rarr; Tandai Digunakan</option>
+                                        @endcan
                                     @elseif($transportRequest->status === 'digunakan')
                                         <option value="digunakan">Digunakan</option>
-                                        <option value="selesai">&#10003; Tandai Selesai</option>
-                                        <option value="tidak_disetujui">&#10007; Batalkan</option>
+                                        @can('transport.request.complete')
+                                            <option value="selesai">&#10003; Tandai Selesai</option>
+                                        @endcan
+                                        @can('transport.request.reject')
+                                            <option value="tidak_disetujui">&#10007; Batalkan</option>
+                                        @endcan
                                     @elseif($transportRequest->status === 'selesai')
                                         <option value="selesai">Selesai</option>
                                     @elseif($transportRequest->status === 'tidak_disetujui')
@@ -464,16 +477,18 @@
                                     <label
                                         class="d-block text-xxs fw-600 text-slate-600 mb-1 text-uppercase tracking-wide">Unit
                                         Kendaraan <span class="text-danger">*</span></label>
-                                    <select name="unit_mobil" id="unit_mobil" class="form-select form-select-sm">
-                                        <option value="">-- Pilih Unit --</option>
-                                        @foreach($vehicles as $vehicle)
-                                            <option value="{{ $vehicle->name }}" data-plate="{{ $vehicle->plate_number }}"
-                                                data-last-km="{{ $vehicle->last_km ?? 0 }}"
-                                                @selected(old('unit_mobil') == $vehicle->name)>
-                                                {{ $vehicle->name }} ({{ $vehicle->plate_number }})
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    @php($unitOptions = collect($vehicles)->map(fn($v) => [
+                                        'value' => $v->name,
+                                        'label' => $v->name.' ('.$v->plate_number.')',
+                                        'plate' => $v->plate_number,
+                                        'lastKm' => $v->last_km ?? 0,
+                                    ])->values()->all())
+                                    <x-searchable-select
+                                        name="unit_mobil"
+                                        id="unit_mobil"
+                                        :options="$unitOptions"
+                                        :selected="old('unit_mobil', $transportRequest->unit_mobil)"
+                                        placeholder="-- Pilih Unit --" />
                                     <input type="hidden" name="plat_nomor" id="plat_nomor"
                                         value="{{ old('plat_nomor', $transportRequest->plat_nomor) }}">
                                 </div>
@@ -481,14 +496,16 @@
                                     <label
                                         class="d-block text-xxs fw-600 text-slate-600 mb-1 text-uppercase tracking-wide">Pengemudi
                                         <span class="text-danger">*</span></label>
-                                    <select name="driver_id" class="form-select form-select-sm">
-                                        <option value="">-- Pilih Driver --</option>
-                                        @foreach($drivers as $driver)
-                                            <option value="{{ $driver->id }}" @selected(old('driver_id', $transportRequest->driver_id) == $driver->id)>
-                                                {{ $driver->name }}@if($driver->phone) &middot; {{ $driver->phone }}@endif
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    @php($driverOptions = collect($drivers)->map(fn($d) => [
+                                        'value' => $d->id,
+                                        'label' => $d->name.($d->phone ? ' · '.$d->phone : ''),
+                                    ])->values()->all())
+                                    <x-searchable-select
+                                        name="driver_id"
+                                        id="driver_id"
+                                        :options="$driverOptions"
+                                        :selected="old('driver_id', $transportRequest->driver_id)"
+                                        placeholder="-- Pilih Driver --" />
                                 </div>
                                 <div class="mb-2">
                                     <label
@@ -578,6 +595,7 @@
                             </div>
 
                             @if($transportRequest->status === 'digunakan')
+                                @can('transport.request.assign')
                                 <div x-show="currentStatus !== 'selesai'" class="mb-3">
                                     <button type="button" @click="editOpen = !editOpen"
                                         class="btn btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2 fw-600 transition"
@@ -590,6 +608,7 @@
                                         <span x-text="editOpen ? 'Tutup Edit' : 'Edit Unit / Driver / KM'"></span>
                                     </button>
                                 </div>
+                                @endcan
                             @endif
 
                             <div x-show="currentStatus !== savedStatus">
@@ -604,10 +623,12 @@
                                 </button>
                             </div>
                         </form>
+                        @endcanany
 
                         @if($transportRequest->status === 'digunakan')
                             <div x-show="editOpen && currentStatus !== 'selesai'" x-transition
                                 class="px-3 pb-3 border-top border-slate-200 pt-3">
+                                @can('transport.request.assign')
                                 <form method="POST" action="{{ route('admin.transport.update', $transportRequest) }}"
                                     class="text-xs" id="editDigunakanFormEl">
                                     @csrf
@@ -620,38 +641,47 @@
                                         <label
                                             class="d-block text-xxs fw-600 text-slate-600 mb-1 text-uppercase tracking-wide">Unit
                                             Kendaraan</label>
-                                        <select name="unit_mobil" id="unit_mobil_edit" class="form-select form-select-sm">
-                                            <option value="">-- Pilih Unit --</option>
-                                            @foreach($vehicles as $vehicle)
-                                                <option value="{{ $vehicle->name }}" data-plate="{{ $vehicle->plate_number }}"
-                                                    @selected($transportRequest->unit_mobil == $vehicle->name)>
-                                                    {{ $vehicle->name }} ({{ $vehicle->plate_number }})
-                                                </option>
-                                            @endforeach
-                                            @if($transportRequest->unit_mobil && !$vehicles->contains('name', $transportRequest->unit_mobil))
-                                                <option value="{{ $transportRequest->unit_mobil }}" selected>
-                                                    {{ $transportRequest->unit_mobil }} &mdash; saat ini</option>
-                                            @endif
-                                        </select>
+                                        @php($unitEditOptions = collect($vehicles)->map(fn($v) => [
+                                            'value' => $v->name,
+                                            'label' => $v->name.' ('.$v->plate_number.')',
+                                            'plate' => $v->plate_number,
+                                            'lastKm' => $v->last_km ?? 0,
+                                        ])->values()->all())
+                                        @if($transportRequest->unit_mobil && !$vehicles->contains('name', $transportRequest->unit_mobil))
+                                            @php($unitEditOptions[] = [
+                                                'value' => $transportRequest->unit_mobil,
+                                                'label' => $transportRequest->unit_mobil.' — saat ini',
+                                                'plate' => $transportRequest->plat_nomor,
+                                                'lastKm' => 0,
+                                            ])
+                                        @endif
+                                        <x-searchable-select
+                                            name="unit_mobil"
+                                            id="unit_mobil_edit"
+                                            :options="$unitEditOptions"
+                                            :selected="$transportRequest->unit_mobil"
+                                            placeholder="-- Pilih Unit --" />
                                         <input type="hidden" name="plat_nomor" id="plat_nomor_edit"
                                             value="{{ $transportRequest->plat_nomor }}">
                                     </div>
                                     <div class="mb-2">
                                         <label
                                             class="d-block text-xxs fw-600 text-slate-600 mb-1 text-uppercase tracking-wide">Pengemudi</label>
-                                        <select name="driver_id" class="form-select form-select-sm">
-                                            <option value="">-- Pilih Driver --</option>
-                                            @foreach($drivers as $driver)
-                                                <option value="{{ $driver->id }}"
-                                                    @selected($transportRequest->driver_id == $driver->id)>
-                                                    {{ $driver->name }}@if($driver->phone) &middot; {{ $driver->phone }}@endif
-                                                </option>
-                                            @endforeach
-                                            @if($transportRequest->driver_id && !$drivers->contains('id', $transportRequest->driver_id))
-                                                <option value="{{ $transportRequest->driver_id }}" selected>
-                                                    {{ $transportRequest->driver->name ?? '-' }} &mdash; saat ini</option>
-                                            @endif
-                                        </select>
+                                        @php($driverEditOptions = collect($drivers)->map(fn($d) => [
+                                            'value' => $d->id,
+                                            'label' => $d->name.($d->phone ? ' · '.$d->phone : ''),
+                                        ])->values()->all())
+                                        @if($transportRequest->driver_id && !$drivers->contains('id', $transportRequest->driver_id))
+                                            @php($driverEditOptions[] = [
+                                                'value' => $transportRequest->driver_id,
+                                                'label' => ($transportRequest->driver->name ?? '-').' — saat ini',
+                                            ])
+                                        @endif
+                                        <x-searchable-select
+                                            name="driver_id"
+                                            :options="$driverEditOptions"
+                                            :selected="$transportRequest->driver_id"
+                                            placeholder="-- Pilih Driver --" />
                                     </div>
                                     <div class="mb-2">
                                         <label
@@ -667,6 +697,7 @@
                                     <button type="submit" class="btn btn-sp-primary btn-sm w-100 fw-600">Simpan
                                         Perubahan</button>
                                 </form>
+                                @endcan
                             </div>
                         @endif
                     </div>
@@ -677,12 +708,22 @@
     </div>{{-- end container-fluid --}}
 
     <script>
+        const UNIT_DATA = {
+            @foreach($vehicles as $vehicle)
+            {{ Js::from($vehicle->name) }}: { plate: {{ Js::from($vehicle->plate_number) }}, lastKm: {{ $vehicle->last_km ?? 0 }} },
+            @endforeach
+            @if($transportRequest->unit_mobil && !$vehicles->contains('name', $transportRequest->unit_mobil))
+            {{ Js::from($transportRequest->unit_mobil) }}: { plate: {{ Js::from($transportRequest->plat_nomor) }}, lastKm: 0 },
+            @endif
+        };
+
         document.addEventListener('DOMContentLoaded', function () {
             const unitSel = document.getElementById('unit_mobil');
             const platIn = document.getElementById('plat_nomor');
             if (unitSel && platIn) {
                 unitSel.addEventListener('change', function () {
-                    platIn.value = this.options[this.selectedIndex].getAttribute('data-plate') || '';
+                    const d = UNIT_DATA[this.value];
+                    platIn.value = d ? d.plate : '';
                 });
             }
 
@@ -729,7 +770,8 @@
             let minKm = 0;
             function updateKmHint() {
                 if (!unitSel) return;
-                const lastKm = parseInt(unitSel.options[unitSel.selectedIndex]?.dataset?.lastKm) || 0;
+                const d = UNIT_DATA[unitSel.value];
+                const lastKm = d ? (parseInt(d.lastKm) || 0) : 0;
                 minKm = lastKm;
                 if (kmAwalEl) { kmAwalEl.min = lastKm; kmAwalEl.placeholder = lastKm > 0 ? 'Min. ' + lastKm.toLocaleString('id-ID') + ' km' : 'Masukkan KM'; }
                 if (kmHint) { kmHint.textContent = lastKm > 0 ? 'KM terakhir: ' + lastKm.toLocaleString('id-ID') + ' km' : ''; kmHint.classList.toggle('d-none', !lastKm); }
@@ -753,7 +795,8 @@
             const platEdit = document.getElementById('plat_nomor_edit');
             if (unitEdit && platEdit) {
                 unitEdit.addEventListener('change', function () {
-                    platEdit.value = this.options[this.selectedIndex].getAttribute('data-plate') || '';
+                    const d = UNIT_DATA[this.value];
+                    platEdit.value = d ? d.plate : '';
                 });
             }
 
@@ -780,4 +823,4 @@
             }
         });
     </script>
-</x-app-layout>
+</x-app>

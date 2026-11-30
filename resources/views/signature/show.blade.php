@@ -1,4 +1,4 @@
-<x-app-layout title="Tanda Tangan Digital — SIPETRANS">
+<x-app title="Tanda Tangan Digital — SIPETRANS">
     <div class="mx-auto px-3 py-2" style="max-width:48rem;">
         <div class="sp-card p-3">
             <div class="text-center mb-3">
@@ -75,7 +75,7 @@
                     </form>
                 </div>
                 <div class="col-6">
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.transport.show', $transportRequest) : route('pengajuan.index') }}"
+                    <a href="{{ $backUrl }}"
                        class="btn btn-sp-outline w-100 d-inline-flex align-items-center justify-content-center gap-2 text-xs fw-600 py-2">
                         Kembali
                     </a>
@@ -83,4 +83,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-app>

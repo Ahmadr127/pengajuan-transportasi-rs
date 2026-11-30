@@ -1,4 +1,4 @@
-<x-app-layout title="Detail Laporan — SIPETRANS">
+<x-app title="Detail Laporan — SIPETRANS">
     <div class="container-fluid px-3 px-sm-4 pt-4 pb-5" style="max-width:56rem;">
 
         {{-- Header --}}
@@ -9,10 +9,12 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 @if($transportRequest->status === 'selesai')
+                    @can('transport.request.print')
                     <a href="{{ route('admin.transport.print', $transportRequest) }}" target="_blank"
                        class="btn btn-sp-primary btn-sm d-inline-flex align-items-center gap-1">
                         Print
                     </a>
+                    @endcan
                 @endif
                 <a href="{{ route('admin.laporan') }}"
                    class="btn btn-sm btn-outline-secondary fw-600">
@@ -255,4 +257,4 @@
         </div>
 
     </div>
-</x-app-layout>
+</x-app>
