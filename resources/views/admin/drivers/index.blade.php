@@ -51,6 +51,7 @@
                                 </select>
                             </th>
                             <th class="py-2 px-3"></th>
+                            <th class="py-2 px-3"></th>
                         </tr>
                         {{-- Header row --}}
                         <tr class="text-start text-xxs fw-600 text-white text-uppercase" style="background: linear-gradient(to right, #007774, #009e9a);">
@@ -58,6 +59,7 @@
                             <th class="py-2 px-3">Telepon</th>
                             <th class="py-2 px-3">Nomor SIM</th>
                             <th class="py-2 px-3">Status</th>
+                            <th class="py-2 px-3">Status Tugas</th>
                             <th class="py-2 px-3 text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -74,6 +76,15 @@
                                         <span class="badge-emerald">Aktif</span>
                                     @else
                                         <span class="badge-slate">Nonaktif</span>
+                                    @endif
+                                </td>
+                                <td class="py-2 px-3">
+                                    @if(($driver->active_task_count ?? 0) > 0)
+                                        <span class="badge-emerald">
+                                            Sedang Bertugas ({{ $driver->active_task_count }})
+                                        </span>
+                                    @else
+                                        <span class="badge-slate">Tersedia</span>
                                     @endif
                                 </td>
                                 <td class="py-2 px-3 text-end">
@@ -101,7 +112,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-5 text-center text-slate-500 text-xs">Tidak ada data driver</td>
+                                <td colspan="6" class="py-5 text-center text-slate-500 text-xs">Tidak ada data driver</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -171,6 +182,15 @@
                             <span class="badge-emerald">Aktif</span>
                         @else
                             <span class="badge-slate">Nonaktif</span>
+                        @endif
+                    </div>
+                    <div class="mb-2">
+                        @if(($driver->active_task_count ?? 0) > 0)
+                            <span class="badge-emerald">
+                                Sedang Bertugas ({{ $driver->active_task_count }})
+                            </span>
+                        @else
+                            <span class="badge-slate">Tersedia</span>
                         @endif
                     </div>
                     <div class="d-flex align-items-center gap-2 pt-2 border-top border-slate-100">

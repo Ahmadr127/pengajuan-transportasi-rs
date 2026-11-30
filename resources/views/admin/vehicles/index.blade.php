@@ -59,6 +59,7 @@
                                 </select>
                             </th>
                             <th class="py-2 px-3"></th>
+                            <th class="py-2 px-3"></th>
                         </tr>
                         {{-- Header row --}}
                         <tr class="text-start text-xxs fw-600 text-white text-uppercase" style="background: linear-gradient(to right, #007774, #009e9a);">
@@ -68,6 +69,7 @@
                             <th class="py-2 px-3">Merk/Model</th>
                             <th class="py-2 px-3">KM Terkini</th>
                             <th class="py-2 px-3">Status</th>
+                            <th class="py-2 px-3">Status Penggunaan</th>
                             <th class="py-2 px-3 text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -104,6 +106,15 @@
                                         <span class="badge-slate">Nonaktif</span>
                                     @endif
                                 </td>
+                                <td class="py-2 px-3">
+                                    @if(($vehicle->active_request_count ?? 0) > 0)
+                                        <span class="badge-emerald">
+                                            Sedang Digunakan ({{ $vehicle->active_request_count }})
+                                        </span>
+                                    @else
+                                        <span class="badge-slate">Tersedia</span>
+                                    @endif
+                                </td>
                                 <td class="py-2 px-3 text-end">
                                     <div class="d-flex align-items-center justify-content-end gap-1">
                                         @can('vehicle.edit')
@@ -129,7 +140,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-5 text-center text-slate-500 text-xs">Tidak ada data kendaraan</td>
+                                <td colspan="8" class="py-5 text-center text-slate-500 text-xs">Tidak ada data kendaraan</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -215,6 +226,15 @@
                             <span class="badge-emerald">Aktif</span>
                         @else
                             <span class="badge-slate">Nonaktif</span>
+                        @endif
+                    </div>
+                    <div class="mb-2">
+                        @if(($vehicle->active_request_count ?? 0) > 0)
+                            <span class="badge-emerald">
+                                Sedang Digunakan ({{ $vehicle->active_request_count }})
+                            </span>
+                        @else
+                            <span class="badge-slate">Tersedia</span>
                         @endif
                     </div>
                     <div class="d-flex align-items-center gap-2 pt-2 border-top border-slate-100">

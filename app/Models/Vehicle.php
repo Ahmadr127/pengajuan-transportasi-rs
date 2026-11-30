@@ -28,4 +28,13 @@ class Vehicle extends Model
         'capacity' => 'integer',
         'last_km' => 'integer',
     ];
+
+    /**
+     * Workflow menautkan pengajuan ke kendaraan lewat nama unit mobil
+     * (lihat TransportWorkflowService::assignUnit).
+     */
+    public function transportRequests()
+    {
+        return $this->hasMany(TransportRequest::class, 'unit_mobil', 'name');
+    }
 }

@@ -12,7 +12,11 @@ class VehicleController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Vehicle::query()->latest();
+        $query = Vehicle::query()
+            ->withCount([
+                'transportRequests as active_request_count' => fn ($q) => $q->where('status', 'digunakan'),
+            ])
+            ->latest();
         $like = fn ($val) => '%'.strtolower($val).'%';
 
         if ($request->filled('nama')) {

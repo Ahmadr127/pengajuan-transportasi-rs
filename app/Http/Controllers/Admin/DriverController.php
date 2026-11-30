@@ -13,7 +13,11 @@ class DriverController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Driver::query()->latest();
+        $query = Driver::query()
+            ->withCount([
+                'transportRequests as active_task_count' => fn ($q) => $q->where('status', 'digunakan'),
+            ])
+            ->latest();
         $like = fn ($val) => '%'.strtolower($val).'%';
 
         if ($request->filled('nama')) {
