@@ -51,6 +51,9 @@ class TransportRequestController extends BaseApiController
             if ($request->filled('tanggal')) {
                 $q->whereDate('tanggal', $request->tanggal);
             }
+            if ($request->filled('search')) {
+                $this->query->applySearch($q, (string) $request->search);
+            }
             $perPage = min((int) $request->get('per_page', 15), 100);
             $items = $q->paginate($perPage);
             return $this->paginated($items, \App\Http\Resources\TransportRequestResource::collection($items));

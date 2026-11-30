@@ -41,6 +41,10 @@ class TransportRequestQueryService
             $query->orderBy('created_at', 'desc');
         }
 
+        if (! blank($filters['search'] ?? null)) {
+            $this->applySearch($query, (string) $filters['search']);
+        }
+
         if (! blank($filters['jenis'] ?? null)) {
             $query->where('jenis', $filters['jenis']);
         }
@@ -50,6 +54,23 @@ class TransportRequestQueryService
         }
 
         return $query->paginate(10)->withQueryString();
+    }
+
+    /** Filter cepat yang dipakai daftar pengajuan (admin, user, driver). */
+    public function applySearch(Builder $query, string $search): Builder
+    {
+        $like = '%'.strtolower(trim($search)).'%';
+
+        return $query->where(function (Builder $q) use ($like): void {
+            $q->whereRaw('LOWER(transport_requests.nomor_pengajuan) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.pemohon_nama) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.pemohon_unit) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.keperluan) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.alamat_tujuan) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.pasien_nama) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.ruangan) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(transport_requests.plat_nomor) LIKE ?', [$like]);
+        });
     }
 
     public function laporanQuery(array $filters): Builder
