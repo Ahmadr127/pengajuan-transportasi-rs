@@ -192,7 +192,7 @@ class TransportRequestController extends BaseApiController
         if ($driverOwner) {
             $this->workflow->cancelByDriver($transportRequest, $reason);
         } else {
-            $transportRequest->update(['status' => 'tidak_disetujui', 'rejection_reason' => $reason]);
+            $this->workflow->rejectByAdmin($transportRequest, $reason);
         }
 
         return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver')), 'Pengajuan berhasil dibatalkan.');

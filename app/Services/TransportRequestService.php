@@ -10,7 +10,10 @@ use Illuminate\Validation\ValidationException;
 
 class TransportRequestService
 {
-    public function __construct(private readonly RecurringRequestService $recurring) {}
+    public function __construct(
+        private readonly RecurringRequestService $recurring,
+        private readonly TransportNotificationService $notifications,
+    ) {}
 
     public function createUmum(User $user, array $data, bool $sampaiSelesai): TransportRequest
     {
@@ -39,7 +42,7 @@ class TransportRequestService
             $data = $this->normalizeTimeRange($data);
         }
 
-        return TransportRequest::create([
+        $transportRequest = TransportRequest::create([
             'user_id' => $user->id,
             'jenis' => 'umum',
             'nomor_pengajuan' => TransportRequest::generateNomor(),
@@ -53,6 +56,10 @@ class TransportRequestService
             'signature_pemohon_at' => now(),
             ...collect($data)->except(['keperluan', 'prioritas'])->all(),
         ]);
+
+        $this->notifications->requestCreated($transportRequest);
+
+        return $transportRequest;
     }
 
     public function createAmbulance(User $user, array $data, bool $sampaiSelesai): TransportRequest
@@ -85,7 +92,7 @@ class TransportRequestService
             $data = $this->normalizeTimeRange($data);
         }
 
-        return TransportRequest::create([
+        $transportRequest = TransportRequest::create([
             'user_id' => $user->id,
             'jenis' => 'ambulance',
             'nomor_pengajuan' => TransportRequest::generateNomor(),
@@ -101,6 +108,10 @@ class TransportRequestService
             'signature_pemohon' => Str::random(32),
             'signature_pemohon_at' => now(),
         ]);
+
+        $this->notifications->requestCreated($transportRequest);
+
+        return $transportRequest;
     }
 
     public function createRecurringUmum(User $user, array $data, array $hari): void

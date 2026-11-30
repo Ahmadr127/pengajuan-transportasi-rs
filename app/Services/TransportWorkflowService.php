@@ -18,7 +18,10 @@ use Illuminate\Validation\ValidationException;
  */
 class TransportWorkflowService
 {
-    public function __construct(private readonly AvailabilityService $availability) {}
+    public function __construct(
+        private readonly AvailabilityService $availability,
+        private readonly TransportNotificationService $notifications,
+    ) {}
 
     /**
      * Perbarui status dari sisi admin. Mengembalikan pesan sukses.
@@ -57,6 +60,13 @@ class TransportWorkflowService
                 ->update(['last_km' => $data['km_akhir']]);
         }
 
+        if ($newStatus && $newStatus !== $currentStatus) {
+            $this->notifications->statusChanged(
+                $transportRequest->fresh(['user', 'driver.user']),
+                $currentStatus,
+            );
+        }
+
         return 'Status pengajuan berhasil diperbarui.';
     }
 
@@ -79,6 +89,10 @@ class TransportWorkflowService
             Vehicle::where('name', $transportRequest->unit_mobil)
                 ->update(['last_km' => $data['km_akhir']]);
         }
+
+        $this->notifications->driverCompleted(
+            $transportRequest->fresh(['user', 'driver.user']),
+        );
     }
 
     public function cancelByDriver(TransportRequest $transportRequest, string $reason): void
@@ -87,6 +101,30 @@ class TransportWorkflowService
             'status' => 'tidak_disetujui',
             'rejection_reason' => $reason,
         ]);
+
+        $this->notifications->driverCancelled(
+            $transportRequest->fresh(['user', 'driver.user']),
+        );
+    }
+
+    /**
+     * Tolak / batalkan pengajuan dari sisi admin (jalur API).
+     */
+    public function rejectByAdmin(TransportRequest $transportRequest, string $reason): void
+    {
+        $oldStatus = $transportRequest->status;
+
+        $transportRequest->update([
+            'status' => 'tidak_disetujui',
+            'rejection_reason' => $reason,
+        ]);
+
+        if ($oldStatus !== 'tidak_disetujui') {
+            $this->notifications->statusChanged(
+                $transportRequest->fresh(['user', 'driver.user']),
+                $oldStatus,
+            );
+        }
     }
 
     private function approve(TransportRequest $transportRequest, array $data, User $actor): array
@@ -187,6 +225,8 @@ class TransportWorkflowService
                 'status' => 'tidak_disetujui',
                 'rejection_reason' => 'Dialihkan karena pengajuan dari pengguna prioritas.',
             ]);
+
+            $this->notifications->bumped($toBump->fresh(['user']));
         }
     }
 }

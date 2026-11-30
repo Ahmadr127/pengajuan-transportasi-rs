@@ -18,6 +18,10 @@
 /public/storage
 /storage/*.key
 /storage/pail
+
+# Firebase service account (jangan pernah di-commit)
+/storage/app/firebase-auth.json
+/storage/app/private/firebase-auth.json
 /vendor
 Homestead.json
 Homestead.yaml

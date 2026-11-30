@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\TransportRequest;
+use App\Services\TransportNotificationService;
 use Illuminate\Console\Command;
 use Carbon\Carbon;
 
@@ -12,7 +13,7 @@ class AutoRejectExpiredRequests extends Command
 
     protected $description = 'Otomatis menolak pengajuan yang tidak diproses/dieksekusi dalam 24 jam';
 
-    public function handle()
+    public function handle(TransportNotificationService $notifications)
     {
         $now      = Carbon::now(config('app.timezone'));
         $deadline = $now->copy()->subHours(24);
@@ -30,6 +31,7 @@ class AutoRejectExpiredRequests extends Command
                 'rejection_reason' => 'Pengajuan otomatis ditolak karena tidak diproses oleh admin dalam 24 jam sejak pengajuan dibuat.',
             ]);
             $count++;
+            $notifications->autoRejected($req->fresh(['user']));
             $nama = $req->user?->full_name ?? $req->pemohon_nama;
             $this->info("Ditolak (tidak diproses) #{$req->nomor_pengajuan} — {$nama}");
         }
@@ -55,6 +57,7 @@ class AutoRejectExpiredRequests extends Command
                     'rejection_reason' => "Pengajuan otomatis ditolak karena transportasi yang dijadwalkan pada {$jadwal} tidak dieksekusi dalam 24 jam setelah waktu keberangkatan.",
                 ]);
                 $count++;
+                $notifications->autoRejected($req->fresh(['user']));
                 $nama = $req->user?->full_name ?? $req->pemohon_nama;
                 $this->info("Ditolak (tidak dieksekusi) #{$req->nomor_pengajuan} — {$nama} (jadwal: {$jadwal})");
             }

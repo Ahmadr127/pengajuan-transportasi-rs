@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\DriverController;
 use App\Http\Controllers\Api\JobRoleController;
 use App\Http\Controllers\Api\MenuController;
@@ -31,6 +32,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
     Route::get('/auth/me', [AuthController::class, 'me'])->name('api.auth.me');
     Route::get('/me/navigation', [NavigationController::class, 'show'])->name('api.me.navigation');
+
+    // FCM device token
+    Route::post('/user/fcm-token', [DeviceTokenController::class, 'store'])->name('api.user.fcm-token.store');
+    Route::delete('/user/fcm-token', [DeviceTokenController::class, 'destroy'])->name('api.user.fcm-token.destroy');
 
     // Users
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:user.manage')->name('api.users.index');

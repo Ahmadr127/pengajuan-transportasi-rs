@@ -19,6 +19,8 @@ use Illuminate\Support\Str;
  */
 class RecurringRequestService
 {
+    public function __construct(private readonly TransportNotificationService $notifications) {}
+
     public function createUmumTemplate(User $user, array $data, array $hari): RecurringTransportTemplate
     {
         $template = RecurringTransportTemplate::create([
@@ -87,7 +89,7 @@ class RecurringRequestService
             return null;
         }
 
-        return TransportRequest::create([
+        $request = TransportRequest::create([
             'user_id' => $template->user_id,
             'jenis' => $template->jenis,
             'nomor_pengajuan' => TransportRequest::generateNomor(),
@@ -109,6 +111,12 @@ class RecurringRequestService
             'signature_pemohon' => Str::random(32),
             'signature_pemohon_at' => now(),
         ]);
+
+        if ($request) {
+            $this->notifications->requestCreated($request);
+        }
+
+        return $request;
     }
 
     /**
@@ -162,6 +170,8 @@ class RecurringRequestService
             'signature_pemohon' => Str::random(32),
             'signature_pemohon_at' => now(),
         ]);
+
+        $this->notifications->requestCreated($request);
 
         return ['status' => 'created', 'request' => $request];
     }
