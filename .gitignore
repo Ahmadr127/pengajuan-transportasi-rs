@@ -22,6 +22,7 @@
 # Firebase service account (jangan pernah di-commit)
 /storage/app/firebase-auth.json
 /storage/app/private/firebase-auth.json
+/storage/framework/views
 /vendor
 Homestead.json
 Homestead.yaml
