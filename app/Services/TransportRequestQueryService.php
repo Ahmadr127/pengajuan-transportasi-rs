@@ -15,7 +15,7 @@ class TransportRequestQueryService
 {
     public function adminIndex(array $filters): LengthAwarePaginator
     {
-        $query = TransportRequest::with('user');
+        $query = TransportRequest::with(['user', 'driver.user']);
 
         $hasStatus = array_key_exists('status', $filters);
         $selectedStatus = $filters['status'] ?? null;

@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Requests\Admin\UpdateTransportStatusRequest;
-use App\Http\Requests\Driver\CancelTransportRequestRequest;
-use App\Http\Requests\Driver\CompleteTransportRequestRequest;
 use App\Http\Requests\Transport\StoreAmbulanceRequest;
 use App\Http\Requests\Transport\StoreUmumRequest;
 use App\Models\TransportRequest;
@@ -35,7 +32,7 @@ class TransportRequestController extends BaseApiController
             // override per_page handled inside? adminIndex uses paginate(10). We'll re-paginate by calling query builder manually is complex; accept default.
         } else {
             // Driver melihat tugas yang ditugaskan kepadanya; user biasa melihat pengajuan sendiri.
-            $q = TransportRequest::with('user', 'driver')->orderBy('created_at', 'desc');
+            $q = TransportRequest::with('user', 'driver.user')->orderBy('created_at', 'desc');
             if ($user->driver) {
                 $q->where('driver_id', $user->driver->id);
             } else {
@@ -56,12 +53,14 @@ class TransportRequestController extends BaseApiController
             }
             $perPage = min((int) $request->get('per_page', 15), 100);
             $items = $q->paginate($perPage);
+
             return $this->paginated($items, \App\Http\Resources\TransportRequestResource::collection($items));
         }
 
         // admin path: adminIndex paginates 10 internally; convert
         $perPage = min((int) $request->get('per_page', 10), 100);
-        // Re-run with requested per_page by using laporanQuery-like? Simpler: use adminIndex then it's 10. Accept.
+
+        // adminIndex paginates with its own default; keep that for now.
         return $this->paginated($items, \App\Http\Resources\TransportRequestResource::collection($items));
     }
 
@@ -74,6 +73,7 @@ class TransportRequestController extends BaseApiController
             return $this->error('Anda tidak memiliki akses.', 403);
         }
         $transportRequest->load('user', 'driver.user');
+
         return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest));
     }
 
@@ -96,10 +96,12 @@ class TransportRequestController extends BaseApiController
             if ($isRecurring) {
                 $hari = $data['recurring_hari'] ?? [];
                 $this->service->createRecurringAmbulance($user, $data, $hari);
+
                 return $this->created(null, 'Template pengajuan berulang berhasil dibuat.');
             }
 
             $tr = $this->service->createAmbulance($user, $data, $sampaiSelesai);
+
             return $this->created(new \App\Http\Resources\TransportRequestResource($tr->load('user')), 'Pengajuan ambulance berhasil dibuat.');
         }
 
@@ -115,6 +117,7 @@ class TransportRequestController extends BaseApiController
         if ($isRecurring) {
             $hari = $data['recurring_hari'] ?? [];
             $this->service->createRecurringUmum($user, $data, $hari);
+
             return $this->created(null, 'Template pengajuan berulang berhasil dibuat.');
         }
 
@@ -151,7 +154,7 @@ class TransportRequestController extends BaseApiController
             return $this->error('Validation failed.', 422, $e->errors());
         }
 
-        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver')), $message);
+        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver.user')), $message);
     }
 
     public function complete(Request $request, TransportRequest $transportRequest)
@@ -174,7 +177,7 @@ class TransportRequestController extends BaseApiController
             return $this->error('Validation failed.', 422, $e->errors());
         }
 
-        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver')), 'Tugas berhasil diselesaikan.');
+        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver.user')), 'Tugas berhasil diselesaikan.');
     }
 
     public function cancel(Request $request, TransportRequest $transportRequest)
@@ -198,18 +201,19 @@ class TransportRequestController extends BaseApiController
             $this->workflow->rejectByAdmin($transportRequest, $reason);
         }
 
-        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver')), 'Pengajuan berhasil dibatalkan.');
+        return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest->fresh()->load('user', 'driver.user')), 'Pengajuan berhasil dibatalkan.');
     }
 
     public function print(Request $request, TransportRequest $transportRequest)
     {
-        $transportRequest->load('driver');
+        $transportRequest->load('driver.user');
         if (empty($transportRequest->plat_nomor) && ! empty($transportRequest->unit_mobil)) {
             $vehicle = \App\Models\Vehicle::where('name', $transportRequest->unit_mobil)->first();
             if ($vehicle) {
                 $transportRequest->plat_nomor = $vehicle->plate_number;
             }
         }
+
         return $this->success(new \App\Http\Resources\TransportRequestResource($transportRequest));
     }
 }

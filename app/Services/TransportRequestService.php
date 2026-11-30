@@ -99,6 +99,8 @@ class TransportRequestService
             'unit_mobil' => null,
             'keperluan' => $purpose,
             'prioritas' => $data['prioritas'],
+            'pemohon_nama' => $user->full_name,
+            'pemohon_unit' => $user->unit_kerja,
             ...collect($data)->except(['prioritas'])->all(),
             'alamat_asal' => $alamatAsal,
             'alamat_tujuan' => $alamatTujuan,
