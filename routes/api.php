@@ -8,9 +8,9 @@ use App\Http\Controllers\Api\DriverController;
 use App\Http\Controllers\Api\JobRoleController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\NavigationController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RecurringTemplateController;
-use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SignatureController;
 use App\Http\Controllers\Api\TransportRequestController;
@@ -36,6 +36,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // FCM device token
     Route::post('/user/fcm-token', [DeviceTokenController::class, 'store'])->name('api.user.fcm-token.store');
     Route::delete('/user/fcm-token', [DeviceTokenController::class, 'destroy'])->name('api.user.fcm-token.destroy');
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('api.notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('api.notifications.read');
 
     // Users
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:user.manage')->name('api.users.index');
@@ -88,8 +94,4 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
-
-    // Reports
-    Route::get('/reports/transport', [ReportController::class, 'index'])->middleware('permission:report.view')->name('api.reports.transport');
-    Route::get('/reports/transport/export', [ReportController::class, 'export'])->middleware('permission:report.export')->name('api.reports.export');
 });

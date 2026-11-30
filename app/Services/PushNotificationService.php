@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DeviceToken;
 use App\Models\User;
+use App\Notifications\AppDatabaseNotification;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -37,15 +38,28 @@ class PushNotificationService
      */
     public function toUsers(iterable $users, string $title, string $body, array $data = []): void
     {
-        $userIds = collect($users)
+        $uniqueUsers = collect($users)
             ->filter()
-            ->pluck('id')
-            ->filter()
-            ->unique()
+            ->unique(fn (User $user) => $user->id)
             ->values();
+
+        $userIds = $uniqueUsers->pluck('id')->filter()->values();
 
         if ($userIds->isEmpty()) {
             return;
+        }
+
+        $normalizedData = $this->normalizeData($data);
+
+        foreach ($uniqueUsers as $user) {
+            try {
+                $user->notify(new AppDatabaseNotification($title, $this->truncate($body, 240), $normalizedData));
+            } catch (Throwable $e) {
+                Log::warning('Gagal menyimpan notifikasi database.', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         $devices = DeviceToken::query()

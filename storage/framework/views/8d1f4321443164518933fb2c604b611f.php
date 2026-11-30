@@ -1,7 +1,7 @@
-<?php if (isset($component)) { $__componentOriginal4619374cef299e94fd7263111d0abc69 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal4619374cef299e94fd7263111d0abc69 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.app-layout','data' => ['title' => 'Daftar Pengajuan — SIPETRANS']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('app-layout'); ?>
+<?php if (isset($component)) { $__componentOriginal7ae6b45c011e855a5545a671a7f3568e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal7ae6b45c011e855a5545a671a7f3568e = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => '330294db0ce996550c8fafd62a865e28::app','data' => ['title' => 'Daftar Pengajuan — SIPETRANS']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('app'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
@@ -35,7 +35,7 @@
 
                     <select name="status" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
                         <option value="">Semua Status</option>
-                        <option value="diajukan" <?php if(!request()->has('status') || request('status') === 'diajukan'): echo 'selected'; endif; ?>>Menunggu (Diajukan)</option>
+                        <option value="diajukan" <?php if(request('status') === 'diajukan'): echo 'selected'; endif; ?>>Menunggu (Diajukan)</option>
                         <option value="diproses" <?php if(request('status') === 'diproses'): echo 'selected'; endif; ?>>Disetujui</option>
                         <option value="digunakan" <?php if(request('status') === 'digunakan'): echo 'selected'; endif; ?>>Digunakan</option>
                         <option value="selesai" <?php if(request('status') === 'selesai'): echo 'selected'; endif; ?>>Selesai</option>
@@ -285,12 +285,12 @@
     </div>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal4619374cef299e94fd7263111d0abc69)): ?>
-<?php $attributes = $__attributesOriginal4619374cef299e94fd7263111d0abc69; ?>
-<?php unset($__attributesOriginal4619374cef299e94fd7263111d0abc69); ?>
+<?php if (isset($__attributesOriginal7ae6b45c011e855a5545a671a7f3568e)): ?>
+<?php $attributes = $__attributesOriginal7ae6b45c011e855a5545a671a7f3568e; ?>
+<?php unset($__attributesOriginal7ae6b45c011e855a5545a671a7f3568e); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal4619374cef299e94fd7263111d0abc69)): ?>
-<?php $component = $__componentOriginal4619374cef299e94fd7263111d0abc69; ?>
-<?php unset($__componentOriginal4619374cef299e94fd7263111d0abc69); ?>
+<?php if (isset($__componentOriginal7ae6b45c011e855a5545a671a7f3568e)): ?>
+<?php $component = $__componentOriginal7ae6b45c011e855a5545a671a7f3568e; ?>
+<?php unset($__componentOriginal7ae6b45c011e855a5545a671a7f3568e); ?>
 <?php endif; ?>
 <?php /**PATH C:\programming\pengajuan-transportasi-rs\resources\views/admin/transport/index.blade.php ENDPATH**/ ?>
