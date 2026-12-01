@@ -23,6 +23,7 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Di luar local, semua URL yang dihasilkan Laravel (asset, route, url)
+        // dipaksa HTTPS agar tidak memicu mixed content di browser.
+        if (config('app.env') !== 'local') {
+            URL::forceScheme('https');
+        }
+
         Paginator::useBootstrapFive();
 
         // Komponen layout di resources/views/layouts/ dapat dipanggil
