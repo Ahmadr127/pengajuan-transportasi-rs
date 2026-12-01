@@ -72,6 +72,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // Menus
     Route::apiResource('menus', MenuController::class)->middleware('permission:menu.manage');
 
+    // Audit logs
+    Route::get('/audit-logs', [\App\Http\Controllers\Api\AuditLogController::class, 'index'])
+        ->middleware('permission:audit.view')
+        ->name('api.audit-logs.index');
+    Route::get('/audit-logs/{auditLog}', [\App\Http\Controllers\Api\AuditLogController::class, 'show'])
+        ->middleware('permission:audit.view')
+        ->name('api.audit-logs.show');
+
     // Transport requests
     Route::get('/transport-requests', [TransportRequestController::class, 'index'])->name('api.transport-requests.index');
     Route::get('/transport-requests/{transportRequest}', [TransportRequestController::class, 'show'])->name('api.transport-requests.show');

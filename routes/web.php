@@ -145,6 +145,13 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('menus', MenuController::class)
         ->except(['show'])
         ->middleware('permission:menu.manage');
+
+    Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])
+        ->middleware('permission:audit.view')
+        ->name('audit-logs.index');
+    Route::get('/audit-logs/{auditLog}', [\App\Http\Controllers\Admin\AuditLogController::class, 'show'])
+        ->middleware('permission:audit.view')
+        ->name('audit-logs.show');
 });
 
 // Driver Routes

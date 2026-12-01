@@ -79,6 +79,9 @@ class AclSeeder extends Seeder
             'role.manage' => ['Kelola role & permission', 'Akses menu Role & Permission.'],
             'menu.manage' => ['Kelola menu', 'Akses menu Menu.'],
         ],
+        'Audit' => [
+            'audit.view' => ['Lihat audit log', 'Akses halaman audit log sistem.'],
+        ],
         'Layout' => [
             'layout.sidebar' => ['Layout sidebar', 'Tampilkan sidebar di halaman web.'],
             'layout.topnav' => ['Layout top navbar', 'Tampilkan navbar atas di halaman web.'],
@@ -114,6 +117,7 @@ class AclSeeder extends Seeder
             'recurring.edit',
             'recurring.delete',
             'signature.sign',
+            'audit.view',
             'layout.sidebar',
         ],
         'user' => [
@@ -209,6 +213,7 @@ class AclSeeder extends Seeder
 
             ['key' => 'admin.roles', 'context' => 'admin', 'section' => 'Pengaturan', 'label' => 'Role & Permission', 'route_name' => 'admin.roles.index', 'icon' => 'shield', 'permission_name' => 'role.manage', 'sort_order' => 80, 'is_landing' => false, 'show_sidebar' => true, 'show_bottom_nav' => false, 'active_pattern' => 'admin.roles.*'],
             ['key' => 'admin.menus', 'context' => 'admin', 'section' => 'Pengaturan', 'label' => 'Menu', 'route_name' => 'admin.menus.index', 'icon' => 'gear', 'permission_name' => 'menu.manage', 'sort_order' => 90, 'is_landing' => false, 'show_sidebar' => true, 'show_bottom_nav' => false, 'active_pattern' => 'admin.menus.*'],
+            ['key' => 'admin.audit-logs', 'context' => 'admin', 'section' => 'Pengaturan', 'label' => 'Audit Log', 'route_name' => 'admin.audit-logs.index', 'icon' => 'history', 'permission_name' => 'audit.view', 'sort_order' => 95, 'is_landing' => false, 'show_sidebar' => true, 'show_bottom_nav' => false, 'active_pattern' => 'admin.audit-logs.*'],
             ['key' => 'admin.profile', 'context' => 'admin', 'section' => null, 'label' => 'Profil', 'route_name' => 'profil', 'icon' => 'user', 'permission_name' => 'profile.view', 'sort_order' => 100, 'is_landing' => false, 'show_sidebar' => false, 'show_bottom_nav' => true, 'active_pattern' => 'profil'],
 
             // User

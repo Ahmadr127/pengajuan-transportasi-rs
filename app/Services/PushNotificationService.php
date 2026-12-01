@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\DeviceToken;
 use App\Models\User;
 use App\Notifications\AppDatabaseNotification;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -68,7 +69,7 @@ class PushNotificationService
 
         foreach ($devices as $device) {
             try {
-                $this->fcm->sendToToken(
+                $response = $this->fcm->sendToToken(
                     $device->token,
                     $title,
                     $this->truncate($body, 240),
@@ -78,12 +79,40 @@ class PushNotificationService
                 );
 
                 $device->forceFill(['last_used_at' => now()])->save();
+                AuditLogger::log(
+                    event: 'notification.push.sent',
+                    description: "Push terkirim ke user #{$device->user_id}",
+                    auditable: $device,
+                    metadata: [
+                        'device_token_id' => $device->id,
+                        'target_user_id' => $device->user_id,
+                        'platform' => $device->platform,
+                        'title' => $title,
+                        'body' => $this->truncate($body, 240),
+                        'data' => $normalizedData,
+                        'fcm_name' => $response['name'] ?? null,
+                    ],
+                );
             } catch (Throwable $e) {
                 Log::warning('Pengiriman push FCM gagal.', [
                     'device_token_id' => $device->id,
                     'user_id' => $device->user_id,
                     'error' => $e->getMessage(),
                 ]);
+                AuditLogger::log(
+                    event: 'notification.push.failed',
+                    description: "Push gagal ke user #{$device->user_id}",
+                    auditable: $device,
+                    metadata: [
+                        'device_token_id' => $device->id,
+                        'target_user_id' => $device->user_id,
+                        'platform' => $device->platform,
+                        'title' => $title,
+                        'body' => $this->truncate($body, 240),
+                        'data' => $normalizedData,
+                        'error' => $e->getMessage(),
+                    ],
+                );
 
                 // Token sudah tidak terdaftar (app di-uninstall / token kedaluwarsa).
                 if (str_contains($e->getMessage(), 'UNREGISTERED')) {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -146,20 +147,102 @@ class FirebaseMessagingService
      */
     private function sendMessage(array $message, bool $validateOnly): array
     {
-        $response = Http::withToken($this->accessToken())
-            ->acceptJson()
-            ->asJson()
-            ->timeout(30)
-            ->post(sprintf(self::FCM_ENDPOINT, $this->projectId), array_filter([
-                'message' => $message,
-                'validate_only' => $validateOnly ?: null,
-            ], static fn ($value) => $value !== null));
+        $payload = array_filter([
+            'message' => $message,
+            'validate_only' => $validateOnly ?: null,
+        ], static fn ($value) => $value !== null);
 
-        if ($response->failed()) {
-            throw new RuntimeException($this->errorMessage($response->json(), $response->status()));
+        $startedAt = microtime(true);
+
+        try {
+            $response = Http::withToken($this->accessToken())
+                ->acceptJson()
+                ->asJson()
+                ->timeout(30)
+                ->post(sprintf(self::FCM_ENDPOINT, $this->projectId), $payload);
+
+            $durationMs = round((microtime(true) - $startedAt) * 1000, 2);
+
+            if ($response->failed()) {
+                $error = $this->errorMessage($response->json(), $response->status());
+                AuditLogger::log(
+                    event: 'fcm.failed',
+                    description: 'FCM gagal dikirim',
+                    metadata: [
+                        'project_id' => $this->projectId,
+                        'target' => $this->safeTarget($message),
+                        'validate_only' => $validateOnly,
+                        'status' => $response->status(),
+                        'duration_ms' => $durationMs,
+                        'error' => $error,
+                        'response' => $response->json(),
+                        'notification' => $message['notification'] ?? null,
+                        'data' => $message['data'] ?? null,
+                    ],
+                );
+
+                throw new RuntimeException($error);
+            }
+
+            $body = $response->json() ?? [];
+            AuditLogger::log(
+                event: 'fcm.sent',
+                description: 'FCM terkirim',
+                metadata: [
+                    'project_id' => $this->projectId,
+                    'target' => $this->safeTarget($message),
+                    'validate_only' => $validateOnly,
+                    'status' => $response->status(),
+                    'duration_ms' => $durationMs,
+                    'message_name' => $body['name'] ?? null,
+                    'response' => $body,
+                    'notification' => $message['notification'] ?? null,
+                    'data' => $message['data'] ?? null,
+                ],
+            );
+
+            return $body;
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            AuditLogger::log(
+                event: 'fcm.failed',
+                description: 'FCM exception: '.$e->getMessage(),
+                metadata: [
+                    'project_id' => $this->projectId,
+                    'target' => $this->safeTarget($message),
+                    'validate_only' => $validateOnly,
+                    'error' => $e->getMessage(),
+                    'notification' => $message['notification'] ?? null,
+                    'data' => $message['data'] ?? null,
+                ],
+            );
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $message
+     * @return array<string, mixed>
+     */
+    private function safeTarget(array $message): array
+    {
+        if (isset($message['token'])) {
+            $token = (string) $message['token'];
+
+            return [
+                'type' => 'token',
+                'token_preview' => substr($token, 0, 12).'...'.substr($token, -8),
+                'token_hash' => hash('sha256', $token),
+            ];
         }
 
-        return $response->json() ?? [];
+        if (isset($message['topic'])) {
+            return ['type' => 'topic', 'topic' => $message['topic']];
+        }
+
+        return ['type' => 'unknown'];
     }
 
     /**

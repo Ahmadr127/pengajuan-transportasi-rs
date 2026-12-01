@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
         ]);
         $middleware->appendToGroup('api', \App\Http\Middleware\LogApiRequests::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\AuditRequestMiddleware::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\AuditRequestMiddleware::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
